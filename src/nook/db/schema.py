@@ -3,6 +3,7 @@ import re
 
 from sqlalchemy.engine import Engine
 from sqlalchemy.schema import CreateSchema
+from sqlalchemy.schema import DropSchema
 
 
 def create_project_schema(engine: Engine, schema_name: str) -> None:
@@ -14,4 +15,12 @@ def create_project_schema(engine: Engine, schema_name: str) -> None:
     with engine.begin() as connection:
         connection.execute(
             CreateSchema(schema_name, if_not_exists=True)
+        )
+
+def drop_project_schema(engine: Engine, schema_name: str) -> None:
+    """Drop a PostgreSQL schema and all its objects."""
+
+    with engine.begin() as connection:
+        connection.execute(
+            DropSchema(schema_name, if_exists=True, cascade=True)
         )

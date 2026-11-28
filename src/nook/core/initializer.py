@@ -5,7 +5,8 @@ import json
 
 from nook.core.project import find_project_root, ProjectNotFoundError
 from nook.db.engine import get_engine
-from nook.db.schema import create_project_schema
+from nook.db.schema import create_project_schema, drop_project_schema
+from nook.db.migrate import upgrade_database
 
 
 class ProjectAlreadyExistsError(Exception):
@@ -50,21 +51,33 @@ def initialize_project(start: Path | None = None) -> Path:
         f'schema = "{schema_name}"\n'
     )
 
+    engine = None
+    schema_created = False
+    
     try:
         config_path.write_text(config_content, encoding="utf-8")
-
+    
         engine = get_engine()
-
-        try:
-            create_project_schema(engine, schema_name)
-        finally:
-            engine.dispose()
-
+        create_project_schema(engine, schema_name)
+        schema_created = True
+    
+        upgrade_database()
+    
     except Exception:
+        if engine is not None and schema_created:
+            try:
+                drop_project_schema(engine, schema_name)
+            except Exception:
+                pass
+
         import shutil
         shutil.rmtree(nook_dir, ignore_errors=True)
         raise
 
+    finally:
+        if engine is not None:
+            engine.dispose()
+                
     return current
 
             
