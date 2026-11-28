@@ -10,6 +10,10 @@ license-files = ["LICENSE"]
 authors = [
     { name = "Rishika Kaur" }
 ]
+[project.urls]
+Homepage = "https://github.com/viciouss28/Nook"
+Repository = "https://github.com/viciouss28/Nook"
+Issues = "https://github.com/viciouss28/Nook/issues"
 keywords = [
     "cli",
     "task-manager",
